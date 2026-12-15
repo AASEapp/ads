@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكافأة الإعلان</title>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121417;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    button {
+      background: #22c55e;
+      color: #08130b;
+      border: none;
+      padding: 14px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    #status {
+      margin-top: 16px;
+      font-size: 14px;
+      color: #cbd5e1;
+      max-width: 420px;
+    }
+  </style>
+</head>
+<body>
+  <h2>شاهد الإعلان للحصول على المكافأة</h2>
+  <button id="watchAdBtn" type="button">🎬 مشاهدة الإعلان</button>
+  <div id="status"></div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    // استبدل YOUR_REWARD_BLOCK_ID برقم وحدة Reward الخاصة بمنصة Telegram Mini-app
+    const AdController = window.Adsgram
+      ? window.Adsgram.init({ blockId: "YOUR_REWARD_BLOCK_ID" })
+      : null;
+
+    const btn = document.getElementById("watchAdBtn");
+    const statusEl = document.getElementById("status");
+
+    function grantReward() {
+      statusEl.textContent = "✅ تم إكمال الإعلان ومنح المكافأة بنجاح!";
+      // هنا ضع كود منح المكافأة أو فتح رابط البوت:
+      // window.location.href = "https://t.me/YourBotUsername";
+    }
+
+    btn.addEventListener("click", async () => {
+      if (!AdController) {
+        statusEl.textContent = "⚠️ تعذر تحميل مشغل AdsGram، تأكد من فتح الصفحة داخل تيليجرام.";
+        return;
+      }
+
+      btn.disabled = true;
+      statusEl.textContent = "⏳ جاري فتح الإعلان...";
+
+      try {
+        const result = await AdController.show();
+        if (result && result.done) {
+          grantReward();
+        } else {
+          statusEl.textContent = "❌ لم يكتمل الإعلان، أعد المحاولة للحصول على المكافأة.";
+        }
+      } catch (err) {
+        const msg = (err && (err.description || err.message)) || "تعذر عرض الإعلان حالياً.";
+        statusEl.textContent = "⚠️ " + msg;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
