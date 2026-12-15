@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مكافأة الإعلان</title>
-  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <title>🎁 مكافأة الإعلان - AASEapp</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
+    * {
+      box-sizing: border-box;
+    }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #121417;
-      color: #fff;
+      font-family: system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -19,73 +22,108 @@
       margin: 0;
       padding: 20px;
       text-align: center;
+      gap: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+    p {
+      margin: 0 0 20px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.6;
     }
     button {
-      background: #22c55e;
-      color: #08130b;
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
       border: none;
-      padding: 14px 24px;
+      padding: 14px 20px;
+      border-radius: 12px;
       font-size: 16px;
-      font-weight: bold;
-      border-radius: 10px;
+      font-weight: 700;
       cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+    button:hover {
+      background: #15803d;
+    }
+    button:active {
+      transform: scale(0.98);
     }
     button:disabled {
-      opacity: 0.6;
+      background: #475569;
       cursor: not-allowed;
     }
     #status {
-      margin-top: 16px;
+      margin-top: 14px;
+      color: #94a3b8;
       font-size: 14px;
-      color: #cbd5e1;
-      max-width: 420px;
+      min-height: 20px;
+    }
+    .unit-badge {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #64748b;
     }
   </style>
 </head>
 <body>
-  <h2>شاهد الإعلان للحصول على المكافأة</h2>
-  <button id="watchAdBtn" type="button">🎬 مشاهدة الإعلان</button>
-  <div id="status"></div>
+  <div class="card">
+    <h2>🎁 احصل على مكافأتك</h2>
+    <p>🎬 شاهد الإعلان حتى النهاية لتفعيل المكافأة داخل البوت 💎</p>
+    <button id="watchAdBtn" type="button">🚀 مشاهدة الإعلان</button>
+    <div id="status">⚡ جاهز للتشغيل</div>
+    <div class="unit-badge">🎯 الوحدة الإعلانية: #65711</div>
+  </div>
 
   <script>
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
+    const AD_BLOCK_ID = "65711";
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
     }
 
-    // استبدل YOUR_REWARD_BLOCK_ID برقم وحدة Reward الخاصة بمنصة Telegram Mini-app
-    const AdController = window.Adsgram
-      ? window.Adsgram.init({ blockId: "YOUR_REWARD_BLOCK_ID" })
-      : null;
+    const AdController = window.Adsgram && window.Adsgram.init({
+      blockId: AD_BLOCK_ID
+    });
 
     const btn = document.getElementById("watchAdBtn");
     const statusEl = document.getElementById("status");
 
-    function grantReward() {
-      statusEl.textContent = "✅ تم إكمال الإعلان ومنح المكافأة بنجاح!";
-      // هنا ضع كود منح المكافأة أو فتح رابط البوت:
-      // window.location.href = "https://t.me/YourBotUsername";
-    }
-
     btn.addEventListener("click", async () => {
       if (!AdController) {
-        statusEl.textContent = "⚠️ تعذر تحميل مشغل AdsGram، تأكد من فتح الصفحة داخل تيليجرام.";
+        statusEl.textContent = "⚠️ تعذر تحميل مكتبة الإعلانات، حاول مجددًا.";
         return;
       }
 
       btn.disabled = true;
-      statusEl.textContent = "⏳ جاري فتح الإعلان...";
+      statusEl.textContent = "⏳ جاري تحميل الإعلان...";
 
       try {
         const result = await AdController.show();
-        if (result && result.done) {
-          grantReward();
-        } else {
-          statusEl.textContent = "❌ لم يكتمل الإعلان، أعد المحاولة للحصول على المكافأة.";
+        statusEl.textContent = "✅ تمت مشاهدة الإعلان بنجاح!";
+        if (tg) {
+          tg.sendData(JSON.stringify({
+            status: "rewarded",
+            blockId: AD_BLOCK_ID,
+            result: result
+          }));
         }
       } catch (err) {
-        const msg = (err && (err.description || err.message)) || "تعذر عرض الإعلان حالياً.";
-        statusEl.textContent = "⚠️ " + msg;
+        statusEl.textContent = "❌ لم يكتمل الإعلان أو لا يوجد إعلان متاح الآن.";
       } finally {
         btn.disabled = false;
       }
